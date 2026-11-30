@@ -167,9 +167,11 @@ def parse_fred(text: str) -> pd.DataFrame:
 def parse_bls(js: dict) -> pd.DataFrame:
     if js.get("status") != "REQUEST_SUCCEEDED":
         raise ValueError(f"BLS API: {js.get('status')} {js.get('message')}")
-    rows = [(pd.Timestamp(year=int(d["year"]), month=int(d["period"][1:]), day=1), float(d["value"]))
+    rows = [(pd.Timestamp(year=int(d["year"]), month=int(d["period"][1:]), day=1), d["value"])
             for d in js["Results"]["series"][0]["data"] if d["period"].startswith("M") and d["period"] != "M13"]
-    return pd.DataFrame(rows, columns=["date", "value"]).sort_values("date").reset_index(drop=True)
+    df = pd.DataFrame(rows, columns=["date", "value"])
+    df["value"] = pd.to_numeric(df["value"], errors="coerce")  # BLS marks missing months with "-"
+    return df.dropna().sort_values("date").reset_index(drop=True)
 
 
 def fetch_bls_cpi(key: str) -> tuple[pd.DataFrame, dict]:
