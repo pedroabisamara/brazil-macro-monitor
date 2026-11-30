@@ -67,7 +67,7 @@ def sync_from_github() -> str:
 
 
 @st.cache_data(show_spinner=False)
-def load_all(_version: float) -> tuple[dict[str, pd.DataFrame], dict, dict, pd.DataFrame]:
+def load_all(version: float) -> tuple[dict[str, pd.DataFrame], dict, dict, pd.DataFrame]:
     raw = {}
     for key in SOURCES:
         f = RAW / f"{key}.csv"
