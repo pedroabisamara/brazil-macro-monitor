@@ -1,0 +1,163 @@
+{
+  "series": {
+    "ipca_m": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 0.14,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=433",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/1?formato=json"
+    },
+    "ipca_12m": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 4.63,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=13522",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados/ultimos/1?formato=json"
+    },
+    "core_ex0": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 0.1,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=11427",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.11427/dados/ultimos/1?formato=json"
+    },
+    "core_ex3": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 0.26,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=27839",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.27839/dados/ultimos/1?formato=json"
+    },
+    "core_ms": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 0.27,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=4466",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4466/dados/ultimos/1?formato=json"
+    },
+    "core_dp": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 0.19,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=16122",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.16122/dados/ultimos/1?formato=json"
+    },
+    "core_p55": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 0.27,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=28750",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.28750/dados/ultimos/1?formato=json"
+    },
+    "selic": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-11-30",
+      "latest_value": 13.75,
+      "n_obs": 6909,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=432",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json"
+    },
+    "ptax": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-11-30",
+      "latest_value": 5.5501,
+      "n_obs": 4750,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=1",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/1?formato=json"
+    },
+    "nfsp_primary": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 0.4,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=5793",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.5793/dados/ultimos/1?formato=json"
+    },
+    "gross_debt": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 83.7,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=13762",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.13762/dados/ultimos/1?formato=json"
+    },
+    "current_account": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": -2.34,
+      "n_obs": 226,
+      "error": null,
+      "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=23079",
+      "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.23079/dados/ultimos/1?formato=json"
+    },
+    "focus_ipca12": {
+      "status": "failed",
+      "error": "HTTPError: 400 Client Error: Bad Request for url: https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoInflacao12Meses?%24filter=Indicador+eq+%27IPCA%27+and+Suavizada+eq+%27S%27+and+baseCalculo+eq+0+and+Data+ge+%272008-01-01%27&%24select=Data%2CMediana&%24orderby=Data&%24for",
+      "last_attempt_utc": "2026-11-30T18:28:56+00:00"
+    },
+    "gdp_yoy": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-06-01",
+      "latest_value": 2.0,
+      "n_obs": 122,
+      "error": null,
+      "page": "https://sidra.ibge.gov.br/tabela/5932",
+      "api": "https://apisidra.ibge.gov.br/values/t/5932/n1/all/v/6561/p/last%201/c11255/90707"
+    },
+    "unemployment": {
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "latest_obs": "2026-10-01",
+      "latest_value": 5.1,
+      "n_obs": 176,
+      "error": null,
+      "page": "https://sidra.ibge.gov.br/tabela/6381",
+      "api": "https://apisidra.ibge.gov.br/values/t/6381/n1/all/v/4099/p/last%201"
+    },
+    "us_cpi": {
+      "status": "failed",
+      "error": "ConnectionError: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Max retries exceeded with url: /graph/fredgraph.csv?id=CPIAUCSL (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=60)\"))",
+      "last_attempt_utc": "2026-11-30T18:28:56+00:00"
+    },
+    "yield_10y": {
+      "status": "failed",
+      "error": "ConnectionError: HTTPSConnectionPool(host='www.tesourotransparente.gov.br', port=443): Max retries exceeded with url: /ckan/api/3/action/package_show?id=df56aa42-484a-4a59-8184-7676580c81e3 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='www.tesourotransparente.gov.br', port=443): Read timed out. (read timeou",
+      "last_attempt_utc": "2026-11-30T18:28:56+00:00"
+    }
+  },
+  "last_attempt_utc": "2026-11-30T18:28:56+00:00",
+  "last_attempt_status": "Partial",
+  "last_refresh_utc": "2026-11-30T18:28:56+00:00",
+  "last_refresh_status": "Partial"
+}
