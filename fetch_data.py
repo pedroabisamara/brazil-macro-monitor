@@ -17,8 +17,9 @@ import io
 import json
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -45,19 +46,27 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (brazil-macro-monitor; educational dashboa
 
 def _session() -> requests.Session:
     s = requests.Session()
-    retry = Retry(total=4, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504),
-                  allowed_methods=("GET", "POST"))
+    retry = Retry(total=3, connect=2, read=2, backoff_factor=1.5,
+                  status_forcelist=(429, 500, 502, 503, 504), allowed_methods=("GET",))
     s.mount("https://", HTTPAdapter(max_retries=retry))
     s.headers.update(HEADERS)
     return s
 
 
 SESSION = _session()
-TIMEOUT = 90
+TIMEOUT = (10, 60)  # (connect, read) seconds – fail fast if a host does not answer
+DOWN_HOSTS: dict[str, str] = {}  # host -> first network error; later requests to it are skipped
 
 
 def _get(url: str, **kw) -> requests.Response:
-    r = SESSION.get(url, timeout=TIMEOUT, **kw)
+    host = urlparse(url).netloc
+    if host in DOWN_HOSTS:
+        raise ConnectionError(f"{host} unreachable earlier in this run ({DOWN_HOSTS[host]}); skipped")
+    try:
+        r = SESSION.get(url, timeout=TIMEOUT, **kw)
+    except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+        DOWN_HOSTS[host] = type(e).__name__
+        raise
     r.raise_for_status()
     return r
 
@@ -240,9 +249,11 @@ def run_refresh(trigger: str = "manual", keys: list[str] | None = None) -> dict:
     now_utc = datetime.now(ZoneInfo("UTC"))
     ok, failed, new_obs, errors = [], [], [], []
 
+    DOWN_HOSTS.clear()
     for key in keys or list(SOURCES):
         s = SOURCES[key]
         prev = meta["series"].get(key, {})
+        t_series = time.time()
         try:
             df, raw = PROVIDERS[s["provider"]](key)
             if df.empty:
@@ -262,7 +273,9 @@ def run_refresh(trigger: str = "manual", keys: list[str] | None = None) -> dict:
             latest_raw[key] = {"fetched_utc": now_utc.isoformat(timespec="seconds"), "record": raw,
                                "api": api, "page": page}
             ok.append(key)
+            print(f"[ok]   {key:16s} {len(df):6d} obs, latest {latest_obs} ({time.time() - t_series:.1f}s)", flush=True)
         except Exception as e:  # noqa: BLE001
+            print(f"[FAIL] {key:16s} {type(e).__name__}: {str(e)[:200]} ({time.time() - t_series:.1f}s)", flush=True)
             failed.append(key)
             errors.append(f"{key}: {type(e).__name__}: {str(e)[:160]}")
             meta["series"][key] = {**prev, "status": "failed", "error": f"{type(e).__name__}: {str(e)[:300]}",
