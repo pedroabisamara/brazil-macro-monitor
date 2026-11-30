@@ -62,6 +62,9 @@ def _demab_zip(ym: str) -> bytes:
                      ) + (1000 + fetch_data.NTNF_COUPON) / 1.13 ** yrs
             lines.append(f"{d:%d/%m/%Y};NTN-F;950199;X;01/01/2020;{mat:%d/%m/%Y};5;100;;0;{pu:.6f};0;0;1000;;;"
                          .replace(".", ","))
+        # stripped pieces listed under the same name, like the real files (1 trade, tiny prices)
+        lines.append(f"{d:%d/%m/%Y};NTN-F;950199;X;01/01/2020;01/01/{d.year + 11};1;20000;;0;11,87;0;0;1000;;;")
+        lines.append(f"{d:%d/%m/%Y};NTN-F;950199;X;01/01/2020;01/07/{d.year + 10};1;20000;;0;12,74;0;0;1000;;;")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"NegE{ym}.CSV", "\r\n".join(lines).encode("latin1"))
