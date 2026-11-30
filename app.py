@@ -233,12 +233,12 @@ def p_yield(raw, start):
         st.plotly_chart(base_layout(fig, "% per year"), width="stretch")
         caption_block("% per year (slope in percentage points, right axis)", "Daily (business days)",
                       ["yield_10y"], obs_label(y, "%d %b %Y"),
-                      "Constant-maturity ≈10-year yield built from Tesouro Direto fixed-rate bonds (Tesouro "
-                      "Prefixado / NTN-F), morning purchase rate: linear interpolation between the two bonds "
-                      "bracketing 10 years to maturity; when no bond reaches 10 years (maturities have ranged "
-                      "~9–11 years since 2010) the longest bond is used. Slope = 10y yield − Selic target "
-                      "(negative = inverted curve).",
-                      "Tesouro Direto rates include a small retail spread versus the wholesale market.")
+                      "Constant-maturity ≈10-year yield from actual secondary-market trades of fixed-rate federal "
+                      "bonds (BCB/Demab, extra-group trades): LTN = BCB's average traded rate; NTN-F = yield "
+                      "solved from the average traded price (10% coupon, du/252, Brazilian business days). Linear "
+                      "interpolation between the two bonds bracketing 10 years; if none reaches 10 years "
+                      "(maturities have ranged ~9–11 years since 2010) the longest bond is used. Slope = 10y "
+                      "yield − Selic target (negative = inverted curve).")
 
 
 def p_fx(raw, start):
@@ -485,10 +485,10 @@ def main() -> None:
                                     "source page": st.column_config.LinkColumn()})
         st.caption("How to verify: open the API URL – BCB SGS returns the last observation as JSON "
                    "{'data': dd/mm/yyyy, 'valor': …}; IBGE SIDRA returns the last period (field V = value); FRED "
-                   "returns the full CSV (check the last line); for the 10-year yield, the Tesouro CSV rows for the "
-                   "latest date are stored below and the interpolation can be recomputed by hand.")
+                   "returns the full CSV (check the last line); for the 10-year yield, the BCB trades used on the "
+                   "latest date are listed below, so the interpolation can be recomputed by hand.")
         if "yield_10y" in latest:
-            with st.expander("10-year yield: raw Tesouro Direto quotes for the latest date"):
+            with st.expander("10-year yield: BCB secondary-market trades used on the latest date"):
                 st.json(latest["yield_10y"].get("record", {}))
         st.download_button("Download all raw data (CSV, long format)",
                            pd.concat([df.assign(series=k)[["series", "date", "value"]] for k, df in raw.items()])
@@ -507,7 +507,8 @@ def main() -> None:
 | Primary balance and gross debt | Fiscal sustainability; pressure on monetary policy and the sovereign risk premium |
 | Current account | External financing needs; vulnerability to sudden stops and currency depreciation |
 
-**Limitations.** Government yields include term and default premia; the Tesouro Direto rate is a retail quote.
+**Limitations.** Government yields include term and default premia; the 10-year yield is built from average
+traded prices on each day, so thinly traded days are noisier.
 The bilateral RER uses consumer price indices (not traded-goods prices) and the USD only. Monthly data are not
 seasonally adjusted except where noted. Macro outcomes reflect global shocks and policy lags, not only
 current-government decisions.
