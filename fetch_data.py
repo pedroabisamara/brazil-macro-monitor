@@ -252,6 +252,7 @@ def br_holidays(y0: int = 2000, y1: int = 2075) -> np.ndarray:
 
 HOLIDAYS = br_holidays()
 NTNF_COUPON = round(1000 * (1.10 ** 0.5 - 1), 6)  # 48.808848 per semester (10% p.a.)
+YIELD_CALC_VERSION = "v2"  # bump to force a full rebuild of the stored 10-year history
 
 
 def business_days(start, end) -> np.ndarray:
@@ -287,18 +288,29 @@ def parse_demab(content: bytes) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["DATA MOV"], format="%d/%m/%Y")
     df["maturity"] = pd.to_datetime(df["VENCIMENTO"], format="%d/%m/%Y")
     num = lambda c: pd.to_numeric(df[c].str.strip().str.replace(",", "."), errors="coerce")  # noqa: E731
-    df["pu"], df["taxa"] = num("PU MED"), num("TAXA MED")
-    return df[["date", "SIGLA", "maturity", "pu", "taxa"]].dropna(subset=["pu"])
+    df["pu"], df["taxa"], df["n_oper"] = num("PU MED"), num("TAXA MED"), num("NUM DE OPER")
+    return df[["date", "SIGLA", "maturity", "pu", "taxa", "n_oper"]].dropna(subset=["pu"])
 
 
 def bond_yields(trades: pd.DataFrame, min_years: float = 5.0) -> pd.DataFrame:
-    """LTN: BCB's published average rate. NTN-F: yield computed from the average traded price."""
+    """LTN: BCB's published average rate. NTN-F: yield computed from the average traded price.
+
+    The files also list stripped coupons/principal of NTN-F under the same name and maturity (prices of ~12 or
+    ~250 instead of ~800). For each day and maturity only the main line (most trades) is kept, NTN-F must mature
+    on 1 January (standard issues), and yields outside 1-40% or > 3 pp from the day's median are dropped.
+    """
     df = trades.copy()
     df["ttm"] = (df["maturity"] - df["date"]).dt.days / 365.25
     df = df[df["ttm"] >= min_years]
+    df = df[(df["SIGLA"] != "NTN-F") | ((df["maturity"].dt.month == 1) & (df["maturity"].dt.day == 1))]
+    df = (df.sort_values("n_oper", ascending=False)
+          .drop_duplicates(["date", "SIGLA", "maturity"]).sort_values(["date", "maturity"]))
     ntnf = df["SIGLA"] == "NTN-F"
     df.loc[ntnf, "taxa"] = [ntnf_yield(p, d, m) for p, d, m in df.loc[ntnf, ["pu", "date", "maturity"]].values]
-    return df.dropna(subset=["taxa"])
+    df = df.dropna(subset=["taxa"])
+    df = df[(df["taxa"] > 1) & (df["taxa"] < 40)]
+    med = df.groupby("date")["taxa"].transform("median")
+    return df[(df["taxa"] - med).abs() <= 3]
 
 
 def constant_maturity(points: pd.DataFrame, target: float = 10.0, min_longest: float = 8.5) -> pd.DataFrame:
@@ -326,7 +338,8 @@ def fetch_demab(key: str) -> tuple[pd.DataFrame, dict]:
     prev = pd.read_csv(prev_file, parse_dates=["date"]) if prev_file.exists() else pd.DataFrame()
     today = pd.Timestamp(date.today())
     first = pd.Timestamp(YIELD_START)
-    have_history = len(prev) and prev["date"].min() <= first + pd.Timedelta(days=45)
+    have_history = (len(prev) and prev["date"].min() <= first + pd.Timedelta(days=45)
+                    and "calc" in prev and (prev["calc"] == YIELD_CALC_VERSION).all())
     start = (today - pd.DateOffset(months=1)).replace(day=1) if have_history else first
     months = pd.date_range(start, today, freq="MS")
     frames, last_url, last_trades = [], None, None
@@ -337,7 +350,7 @@ def fetch_demab(key: str) -> tuple[pd.DataFrame, dict]:
         except requests.exceptions.HTTPError:
             continue  # file for the current month may not exist yet
         trades = parse_demab(content)
-        frames.append(constant_maturity(bond_yields(trades)))
+        frames.append(constant_maturity(bond_yields(trades)).assign(calc=YIELD_CALC_VERSION))
         last_url, last_trades = url, trades
     if not frames:
         raise ValueError("no Demab files downloaded")
