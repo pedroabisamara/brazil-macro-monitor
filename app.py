@@ -6,6 +6,7 @@ from the primary sources with the "Refresh now" button.
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -23,6 +24,8 @@ from series_config import SOURCES, TARGET_SOURCE, source_label, source_links
 BRT = ZoneInfo("America/Sao_Paulo")
 UTC = ZoneInfo("UTC")
 SAMPLE_START = "2010-01-01"
+DATA_REPO = os.environ.get("DATA_REPO", "pedroabisamara/brazil-macro-monitor")  # where the scheduled job commits
+RAW_GITHUB = "https://raw.githubusercontent.com/{repo}/main/data/"
 
 st.set_page_config(page_title="Brazil Macro Monitor", page_icon="🇧🇷", layout="wide")
 
@@ -35,6 +38,29 @@ BLUE, ORANGE, GREY, GREEN, RED = "#1f5fa8", "#d9822b", "#8a8f98", "#2e8b57", "#c
 def _data_version() -> float:
     files = list(RAW.glob("*.csv")) + [META_FILE, LOG_FILE]
     return max((f.stat().st_mtime for f in files if f.exists()), default=0.0)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def sync_from_github() -> str:
+    """Pull the data committed by the scheduled GitHub Actions job (checked at most every 10 minutes), so new
+    refreshes appear without redeploying the app. Only overwrites local files if the remote refresh is newer."""
+    base = RAW_GITHUB.format(repo=DATA_REPO)
+    try:
+        remote = requests.get(base + "metadata.json", timeout=15)
+        remote.raise_for_status()
+        remote_meta = remote.json()
+    except Exception as e:  # noqa: BLE001
+        return f"GitHub sync unavailable ({type(e).__name__})"
+    local_meta = json.loads(META_FILE.read_text()) if META_FILE.exists() else {}
+    if remote_meta.get("last_attempt_utc", "") <= local_meta.get("last_attempt_utc", ""):
+        return "up to date"
+    RAW.mkdir(parents=True, exist_ok=True)
+    for name in ["refresh_log.csv", "latest_raw.json"] + [f"raw/{k}.csv" for k in SOURCES]:
+        r = requests.get(base + name, timeout=30)
+        if r.ok:
+            (DATA / name).write_bytes(r.content)
+    META_FILE.write_bytes(remote.content)
+    return "synced"
 
 
 @st.cache_data(show_spinner=False)
@@ -336,6 +362,7 @@ def p_current_account(raw, start):
 # Page
 # ---------------------------------------------------------------------------
 def main() -> None:
+    sync_status = sync_from_github()
     raw, meta, latest, log = load_all(_data_version())
 
     # ---- Sidebar: refresh controls ----
@@ -353,8 +380,8 @@ def main() -> None:
             (st.success if r["status"] == "Success" else st.warning)(
                 f"{r['status']}: {r['series_ok']} series OK, {r['series_failed']} failed "
                 f"({r['duration_s']} s).")
-        st.caption("The in-app refresh updates this running app. The scheduled GitHub Actions job also commits "
-                   "the data to the repository so it persists.")
+        st.caption("The in-app refresh updates this running app. The scheduled GitHub Actions job commits the "
+                   f"data to the repository, and the app syncs it from GitHub every 10 minutes ({sync_status}).")
         if st.button("⚙️ Run the scheduled job now (GitHub)", width="stretch"):
             ok, msg = trigger_github_workflow()
             (st.success if ok else st.error)(msg)
