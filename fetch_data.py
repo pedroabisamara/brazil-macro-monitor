@@ -15,20 +15,22 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import zipfile
 import sys
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlparse
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from series_config import (FETCH_START, FOCUS_ENDPOINT, FRED_CSV, SGS_API, SIDRA_API, SOURCES,
-                           TESOURO_PACKAGE, source_links)
+from series_config import (DEMAB_ZIP, FETCH_START, FOCUS_ENDPOINT, FRED_CSV, SGS_API, SIDRA_API, SOURCES,
+                           YIELD_START, source_links)
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
@@ -45,8 +47,6 @@ HEADERS = {"User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit
            "Accept": "application/json, text/csv, text/plain, */*",
            "Accept-Language": "en-US,en;q=0.9,pt-BR;q=0.8"}
 BLS_API = "https://api.bls.gov/publicAPI/v1/timeseries/data/{code}?startyear={a}&endyear={b}"
-TESOURO_CSV_FALLBACK = ("https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/"
-                        "resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv")
 
 
 def _session() -> requests.Session:
@@ -204,63 +204,140 @@ def fetch_fred(key: str) -> tuple[pd.DataFrame, dict]:
     return df, {"source": "FRED fredgraph.csv", "csv_line": last_line}
 
 
-def tesouro_10y(raw: pd.DataFrame, target: float = 10.0, min_longest: float = 8.5) -> pd.DataFrame:
-    """Constant-maturity ~10y yield from Tesouro Direto fixed-rate bonds (LTN + NTN-F).
+# ---------------------------------------------------------------------------
+# 10-year yield from BCB secondary-market trades (Demab)
+# ---------------------------------------------------------------------------
+def _easter(y: int) -> date:
+    a, b, c = y % 19, y // 100, y % 100
+    d, e, f = b // 4, b % 4, (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    return date(y, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
 
-    For each date: linear interpolation of the purchase rate between the two bonds that bracket
-    10 years to maturity; if no bond reaches 10 years, use the longest bond (>= 8.5 years).
-    """
-    df = raw[raw["Tipo Titulo"].str.startswith("Tesouro Prefixado")].copy()
-    df["base"] = pd.to_datetime(df["Data Base"], format="%d/%m/%Y")
-    df["mat"] = pd.to_datetime(df["Data Vencimento"], format="%d/%m/%Y")
-    df["ttm"] = (df["mat"] - df["base"]).dt.days / 365.25
-    df["rate"] = pd.to_numeric(df["Taxa Compra Manha"].astype(str).str.replace(",", "."), errors="coerce")
-    df = df.dropna(subset=["rate"])
-    df = df[(df["ttm"] > 0) & (df["rate"] > 0)]
+
+def br_holidays(y0: int = 2000, y1: int = 2075) -> np.ndarray:
+    """Brazilian national (bank) holidays used for the business-day count (du/252)."""
     out = []
-    for d, g in df.groupby("base"):
+    for y in range(y0, y1 + 1):
+        e = _easter(y)
+        out += [date(y, 1, 1), e - timedelta(48), e - timedelta(47), e - timedelta(2), date(y, 4, 21),
+                date(y, 5, 1), e + timedelta(60), date(y, 9, 7), date(y, 10, 12), date(y, 11, 2),
+                date(y, 11, 15), date(y, 12, 25)]
+        if y >= 2024:
+            out.append(date(y, 11, 20))  # national holiday since 2024
+    return np.array(out, dtype="datetime64[D]")
+
+
+HOLIDAYS = br_holidays()
+NTNF_COUPON = round(1000 * (1.10 ** 0.5 - 1), 6)  # 48.808848 per semester (10% p.a.)
+
+
+def business_days(start, end) -> np.ndarray:
+    return np.busday_count(np.asarray(start, dtype="datetime64[D]"), np.asarray(end, dtype="datetime64[D]"),
+                           holidays=HOLIDAYS)
+
+
+def ntnf_yield(price: float, settle: pd.Timestamp, maturity: pd.Timestamp) -> float:
+    """Yield (% p.a.) of an NTN-F from its price: PU = sum CF / (1 + y)^(du/252)."""
+    pays, d = [], maturity
+    while d > settle:
+        pays.append(d)
+        d = d - pd.DateOffset(months=6)
+    pays = sorted(pays)
+    cf = np.full(len(pays), NTNF_COUPON)
+    cf[-1] += 1000
+    t = business_days([settle.date()] * len(pays), [p.date() for p in pays]) / 252
+    lo, hi = -0.5, 3.0
+    for _ in range(100):  # bisection: PV is decreasing in y
+        mid = (lo + hi) / 2
+        if (cf / (1 + mid) ** t).sum() > price:
+            lo = mid
+        else:
+            hi = mid
+    return mid * 100
+
+
+def parse_demab(content: bytes) -> pd.DataFrame:
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        raw = pd.read_csv(z.open(z.namelist()[0]), sep=";", encoding="latin1", dtype=str)
+    raw.columns = [c.strip() for c in raw.columns]
+    df = raw[raw["SIGLA"].isin(["LTN", "NTN-F"])].copy()
+    df["date"] = pd.to_datetime(df["DATA MOV"], format="%d/%m/%Y")
+    df["maturity"] = pd.to_datetime(df["VENCIMENTO"], format="%d/%m/%Y")
+    num = lambda c: pd.to_numeric(df[c].str.strip().str.replace(",", "."), errors="coerce")  # noqa: E731
+    df["pu"], df["taxa"] = num("PU MED"), num("TAXA MED")
+    return df[["date", "SIGLA", "maturity", "pu", "taxa"]].dropna(subset=["pu"])
+
+
+def bond_yields(trades: pd.DataFrame, min_years: float = 5.0) -> pd.DataFrame:
+    """LTN: BCB's published average rate. NTN-F: yield computed from the average traded price."""
+    df = trades.copy()
+    df["ttm"] = (df["maturity"] - df["date"]).dt.days / 365.25
+    df = df[df["ttm"] >= min_years]
+    ntnf = df["SIGLA"] == "NTN-F"
+    df.loc[ntnf, "taxa"] = [ntnf_yield(p, d, m) for p, d, m in df.loc[ntnf, ["pu", "date", "maturity"]].values]
+    return df.dropna(subset=["taxa"])
+
+
+def constant_maturity(points: pd.DataFrame, target: float = 10.0, min_longest: float = 8.5) -> pd.DataFrame:
+    """Per date: linear interpolation at the target maturity (years) between the two bonds that bracket it;
+    if none reaches it, the longest bond (>= min_longest years) is used."""
+    out = []
+    for d, g in points.groupby("date"):
         g = g.sort_values("ttm")
         lo, hi = g[g["ttm"] <= target], g[g["ttm"] >= target]
         if len(lo) and len(hi):
             a, b = lo.iloc[-1], hi.iloc[0]
             w = 0.0 if b["ttm"] == a["ttm"] else (target - a["ttm"]) / (b["ttm"] - a["ttm"])
-            out.append((d, a["rate"] + w * (b["rate"] - a["rate"]), "interpolated",
-                        f"{a['mat']:%Y-%m} & {b['mat']:%Y-%m}"))
-        elif g["ttm"].max() >= min_longest:
+            out.append((d, a["taxa"] + w * (b["taxa"] - a["taxa"]), "interpolated",
+                        f"{a['SIGLA']} {a['maturity']:%Y-%m} & {b['SIGLA']} {b['maturity']:%Y-%m}"))
+        elif len(g) and g["ttm"].max() >= min_longest:
             b = g.iloc[-1]
-            out.append((d, b["rate"], f"longest bond ({b['ttm']:.1f}y)", f"{b['mat']:%Y-%m}"))
+            out.append((d, b["taxa"], f"longest bond ({b['ttm']:.1f}y)", f"{b['SIGLA']} {b['maturity']:%Y-%m}"))
     return pd.DataFrame(out, columns=["date", "value", "method", "bonds"])
 
 
-def fetch_tesouro(key: str) -> tuple[pd.DataFrame, dict]:
-    try:
-        pkg = SESSION.get(TESOURO_PACKAGE, timeout=(10, 30))
-        pkg.raise_for_status()
-        res = next(r for r in pkg.json()["result"]["resources"]
-                   if (r.get("format") or "").upper() == "CSV" or r["url"].lower().endswith(".csv"))
-    except Exception as e:  # noqa: BLE001
-        print(f"       yield_10y: CKAN API failed ({type(e).__name__}); trying the direct CSV link", flush=True)
-        res = {"url": TESOURO_CSV_FALLBACK}
-    content = _get(res["url"], timeout=(15, 120)).content
-    raw = pd.read_csv(io.BytesIO(content), sep=";", encoding="latin1", dtype=str)
-    raw.columns = [c.strip() for c in raw.columns]
-    raw = raw.rename(columns={"Taxa Compra Manhã": "Taxa Compra Manha"})
-    raw["_d"] = pd.to_datetime(raw["Data Base"], format="%d/%m/%Y")
-    raw = raw[raw["_d"] >= FETCH_START]
-    df = tesouro_10y(raw)
-    last_day = raw["_d"].max()
-    rows = raw[(raw["_d"] == last_day) & raw["Tipo Titulo"].str.startswith("Tesouro Prefixado")]
-    latest = {"csv_url": res["url"],
-              "rows": rows[["Tipo Titulo", "Data Vencimento", "Data Base", "Taxa Compra Manha"]]
-              .to_dict("records"),
-              "computed": {"date": df.iloc[-1]["date"].strftime("%Y-%m-%d"),
-                           "value": round(float(df.iloc[-1]["value"]), 4),
-                           "method": df.iloc[-1]["method"], "bonds": df.iloc[-1]["bonds"]}}
+def fetch_demab(key: str) -> tuple[pd.DataFrame, dict]:
+    """Monthly BCB files of outright secondary-market trades (extra-group, 'NegE'); refetches only the last
+    two months when the history is already on file."""
+    prev_file = RAW / f"{key}.csv"
+    prev = pd.read_csv(prev_file, parse_dates=["date"]) if prev_file.exists() else pd.DataFrame()
+    today = pd.Timestamp(date.today())
+    first = pd.Timestamp(YIELD_START)
+    have_history = len(prev) and prev["date"].min() <= first + pd.Timedelta(days=45)
+    start = (today - pd.DateOffset(months=1)).replace(day=1) if have_history else first
+    months = pd.date_range(start, today, freq="MS")
+    frames, last_url, last_trades = [], None, None
+    for m in months:
+        url = DEMAB_ZIP.format(ym=f"{m:%Y%m}")
+        try:
+            content = _get(url, timeout=(10, 60)).content
+        except requests.exceptions.HTTPError:
+            continue  # file for the current month may not exist yet
+        trades = parse_demab(content)
+        frames.append(constant_maturity(bond_yields(trades)))
+        last_url, last_trades = url, trades
+    if not frames:
+        raise ValueError("no Demab files downloaded")
+    new = pd.concat(frames)
+    df = pd.concat([prev, new]).drop_duplicates("date", keep="last") if have_history else new
+    df = df.sort_values("date").reset_index(drop=True)
+    day = last_trades["date"].max()
+    rows = bond_yields(last_trades[last_trades["date"] == day])
+    latest = {"file": last_url, "date": f"{day:%d/%m/%Y}",
+              "bonds": [{"SIGLA": r.SIGLA, "VENCIMENTO": f"{r.maturity:%d/%m/%Y}", "PU MED": r.pu,
+                         "TAXA MED (LTN) / computed yield (NTN-F)": round(r.taxa, 4)}
+                        for r in rows.sort_values("maturity").itertuples()],
+              "computed_10y": {"value": round(float(df.iloc[-1]["value"]), 4), "method": df.iloc[-1]["method"],
+                               "bonds": df.iloc[-1]["bonds"]}}
     return df, latest
 
 
 PROVIDERS = {"sgs": fetch_sgs, "focus": fetch_focus, "sidra": fetch_sidra, "fred": fetch_fred,
-             "tesouro": fetch_tesouro}
+             "demab": fetch_demab}
 
 
 # ---------------------------------------------------------------------------
