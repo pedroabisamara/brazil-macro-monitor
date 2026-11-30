@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -45,22 +46,24 @@ def sync_from_github() -> str:
     """Pull the data committed by the scheduled GitHub Actions job (checked at most every 10 minutes), so new
     refreshes appear without redeploying the app. Only overwrites local files if the remote refresh is newer."""
     base = RAW_GITHUB.format(repo=DATA_REPO)
+    bust = f"?t={int(time.time() // 60)}"  # bypass GitHub's raw-file CDN cache
     try:
-        remote = requests.get(base + "metadata.json", timeout=15)
+        remote = requests.get(base + "metadata.json" + bust, timeout=15)
         remote.raise_for_status()
         remote_meta = remote.json()
     except Exception as e:  # noqa: BLE001
         return f"GitHub sync unavailable ({type(e).__name__})"
     local_meta = json.loads(META_FILE.read_text()) if META_FILE.exists() else {}
-    if remote_meta.get("last_attempt_utc", "") <= local_meta.get("last_attempt_utc", ""):
-        return "up to date"
+    r_ts, l_ts = remote_meta.get("last_attempt_utc", ""), local_meta.get("last_attempt_utc", "")
+    if r_ts <= l_ts:
+        return f"up to date; GitHub copy from {r_ts[:16].replace('T', ' ')} UTC"
     RAW.mkdir(parents=True, exist_ok=True)
     for name in ["refresh_log.csv", "latest_raw.json"] + [f"raw/{k}.csv" for k in SOURCES]:
-        r = requests.get(base + name, timeout=30)
+        r = requests.get(base + name + bust, timeout=30)
         if r.ok:
             (DATA / name).write_bytes(r.content)
     META_FILE.write_bytes(remote.content)
-    return "synced"
+    return f"synced the {r_ts[:16].replace('T', ' ')} UTC refresh from GitHub"
 
 
 @st.cache_data(show_spinner=False)
