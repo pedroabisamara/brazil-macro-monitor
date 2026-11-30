@@ -1,14 +1,14 @@
 # 🇧🇷 Brazil Macro Monitor
 
 An automated dashboard that tracks Brazil's economy with nine indicators from **primary sources only**
-(Banco Central do Brasil, IBGE, Tesouro Nacional, and the U.S. BLS via FRED for the US CPI used in the real
-exchange rate). Data refreshes automatically every weekday through GitHub Actions and can also be refreshed
+(Banco Central do Brasil and IBGE, plus the U.S. BLS – via FRED or the BLS API – for the US CPI used in the
+real exchange rate). Data refreshes automatically every weekday through GitHub Actions and can also be refreshed
 from the app.
 
 **Question:** How well is Brazil's economy doing under the current government, and what does that imply for
 investing in Brazilian assets?
 
-**Live app:** _link added after deployment_ · **Repository:** https://github.com/pedroabisamara/brazil-macro-monitor
+**Live app:** https://brazil-macro-monitor-pedro.streamlit.app · **Repository:** https://github.com/pedroabisamara/brazil-macro-monitor
 
 ## Indicators
 
@@ -18,9 +18,9 @@ investing in Brazilian assets?
 | 2 | Unemployment rate | % · monthly (rolling quarter) | IBGE SIDRA table 6381, var 4099 (PNAD Contínua) | Slack in the economy |
 | 3 | Headline and core inflation vs target | % over 12 months · monthly | BCB SGS 13522; core SGS 11427, 27839, 4466, 16122, 28750 | Quantity theory, inflation targeting, core inflation |
 | 4 | Selic target and ex-ante real rate | % p.a. · daily | BCB SGS 432; BCB Focus (Olinda API) | Fisher equation, Taylor rule |
-| 5 | ≈10-year government yield and slope | % p.a. · daily | Tesouro Nacional – Tesouro Direto rates (CKAN) | Yield curve |
+| 5 | ≈10-year government yield and slope | % p.a. · daily | BCB/Demab secondary-market trades of LTN and NTN-F (monthly NegE files) | Yield curve |
 | 6 | BRL per USD and volatility | BRL/USD · daily | BCB SGS 1 (PTAX, selling) | Volatility, confidence intervals, random walk |
-| 7 | Real exchange rate | Index, 2010-latest avg = 100 · monthly | SGS 1, SGS 433 (IPCA), FRED CPIAUCSL | Relative PPP / real exchange rate |
+| 7 | Real exchange rate | Index, 2010-latest avg = 100 · monthly | SGS 1, SGS 433 (IPCA), US CPI-U SA (FRED CPIAUCSL / BLS CUSR0000SA0) | Relative PPP / real exchange rate |
 | 8 | Primary balance and gross debt | % of GDP · monthly | BCB SGS 5793 (sign flipped), SGS 13762 | Fiscal sustainability |
 | 9 | Current account | % of GDP, 12-month · monthly | BCB SGS 23079 | External balance |
 
@@ -31,7 +31,7 @@ links and series codes, latest observation date, and any transformation.
 ### Transformations
 - **Core inflation:** each of BCB's five core measures (monthly % change) is compounded to a 12-month change, then the five are averaged.
 - **Ex-ante real rate:** (1 + Selic) / (1 + Focus median expected IPCA over the next 12 months) − 1.
-- **≈10-year yield:** for each day, linear interpolation of the Tesouro Direto morning purchase rate between the two fixed-rate bonds (Tesouro Prefixado / NTN-F) that bracket 10 years to maturity; if none reaches 10 years, the longest bond is used. Slope = 10-year yield − Selic.
+- **≈10-year yield:** from BCB's daily file of outright secondary-market trades (extra-group). LTN: BCB's average traded rate. NTN-F: yield solved from the average traded price (10% p.a. coupon paid semiannually, discounting (1+y)^(du/252) on Brazilian business days; the day count reproduces BCB's published LTN rates exactly). For each day, linear interpolation between the two bonds that bracket 10 years; if none reaches 10 years, the longest bond is used. Slope = 10-year yield − Selic.
 - **Volatility:** standard deviation of daily log changes over 63 business days × √252. 95% one-year range = spot × exp(±1.96σ).
 - **Real exchange rate:** (monthly-average PTAX × US CPI) / IPCA index, rebased so the 2010-latest average = 100. Up = real depreciation.
 - **Primary balance:** −1 × NFSP primary result, so a surplus is positive.
@@ -101,10 +101,12 @@ day, so you can redo the interpolation by hand.
 | Workflow fails at `git push` (403) | Step 2 (read and write permissions) was not done |
 | Log shows **Partial**, with some series failed | A source was down or slow. Previous data is kept and the next run retries. BCB's API occasionally throttles foreign cloud IPs; re-run the workflow |
 | BCB error "janela de consulta de, no máximo, 10 anos" | Handled: daily series are fetched in 9-year chunks |
+| US CPI from FRED times out | FRED's CSV endpoint stalls for some cloud servers; the job automatically uses the BLS API instead |
+| Why not Tesouro Direto for the 10-year yield? | Tesouro Transparente refuses connections from GitHub's servers, so the yield is built from BCB trade data instead |
 | Scheduled runs stopped | GitHub pauses schedules after 60 days without repository activity; the daily data commits normally prevent this. Re-enable it in the Actions tab |
 
 ## Limitations
-Government yields include term and default premia, and Tesouro Direto rates are retail quotes. The real exchange
+Government yields include term and default premia, and the 10-year yield uses daily average traded prices. The real exchange
 rate is bilateral (USD only) and uses consumer prices. Monthly series are not seasonally adjusted. Economic
 outcomes also reflect global shocks and policy lags, not only the current government's decisions.
 
