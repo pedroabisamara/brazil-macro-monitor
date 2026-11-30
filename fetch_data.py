@@ -76,6 +76,19 @@ def _get(url: str, timeout=TIMEOUT, **kw) -> requests.Response:
     return r
 
 
+def _get_json(url: str, **kw):
+    """GET + parse JSON, retrying when a source briefly answers with an empty/HTML page instead of JSON."""
+    for attempt in range(3):
+        r = _get(url, **kw)
+        try:
+            return r.json()
+        except ValueError:
+            if attempt == 2:
+                raise ValueError(f"non-JSON reply from {urlparse(url).netloc} (HTTP {r.status_code}): "
+                                 f"{r.text[:120]!r}") from None
+            time.sleep(3 * (attempt + 1))
+
+
 # ---------------------------------------------------------------------------
 # Providers. Each returns (dataframe with 'date' and 'value', latest raw record as dict)
 # ---------------------------------------------------------------------------
@@ -101,11 +114,11 @@ def fetch_sgs(key: str) -> tuple[pd.DataFrame, dict]:
             chunk_end = min(chunk_start + pd.DateOffset(years=9) - pd.Timedelta(days=1), today)
             params = {"formato": "json", "dataInicial": chunk_start.strftime("%d/%m/%Y"),
                       "dataFinal": chunk_end.strftime("%d/%m/%Y")}
-            frames.append(parse_sgs(_get(url, params=params).json()))
+            frames.append(parse_sgs(_get_json(url, params=params)))
             chunk_start = chunk_end + pd.Timedelta(days=1)
     else:
         params = {"formato": "json", "dataInicial": start.strftime("%d/%m/%Y")}
-        frames.append(parse_sgs(_get(url, params=params).json()))
+        frames.append(parse_sgs(_get_json(url, params=params)))
     df = pd.concat(frames).drop_duplicates("date").sort_values("date")
     # The Selic target series carries forward-dated rows (rate in force until the next meeting)
     df = df[df["date"] <= today].reset_index(drop=True)
@@ -121,7 +134,7 @@ def fetch_focus(key: str) -> tuple[pd.DataFrame, dict]:
               "$top": "100000"}
     # OData needs spaces encoded as %20 (requests' default '+' gives HTTP 400)
     url = FOCUS_ENDPOINT + "?" + urlencode(params, quote_via=quote, safe="$',")
-    js = _get(url).json()
+    js = _get_json(url)
     df = pd.DataFrame(js["value"])
     df["date"] = pd.to_datetime(df["Data"])
     df["value"] = pd.to_numeric(df["Mediana"])
@@ -148,7 +161,7 @@ def parse_sidra(rows: list[dict], quarterly: bool) -> pd.DataFrame:
 
 def fetch_sidra(key: str) -> tuple[pd.DataFrame, dict]:
     s = SOURCES[key]
-    rows = _get(SIDRA_API + s["path"]).json()
+    rows = _get_json(SIDRA_API + s["path"])
     df = parse_sidra(rows, quarterly=s["freq"] == "Quarterly")
     last_code = df.iloc[-1]["period_code"]
     raw = next(r for r in rows[1:] if r["D3C"] == last_code)
