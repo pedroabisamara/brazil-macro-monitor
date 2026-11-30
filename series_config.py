@@ -66,7 +66,7 @@ SOURCES: dict[str, dict] = {
                          page="https://sidra.ibge.gov.br/tabela/6381"),
     # ---------------- FRED ----------------
     "us_cpi": dict(provider="fred", code="CPIAUCSL", freq="Monthly", unit="Index 1982-84=100, seasonally adjusted",
-                   name="US CPI, all urban consumers", agency="U.S. BLS, via FRED (St. Louis Fed)"),
+                   name="US CPI, all urban consumers", agency="U.S. BLS, via FRED (BLS API fallback)"),
     # ---------------- Tesouro Nacional ----------------
     "yield_10y": dict(provider="tesouro", code="Tesouro Prefixado + Prefixado c/ Juros Semestrais · Taxa Compra Manhã",
                       freq="Daily (business days)", unit="% per year",
