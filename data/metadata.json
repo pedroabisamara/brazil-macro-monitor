@@ -2,7 +2,7 @@
   "series": {
     "ipca_m": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.14,
       "n_obs": 226,
@@ -12,7 +12,7 @@
     },
     "ipca_12m": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 4.63,
       "n_obs": 226,
@@ -22,7 +22,7 @@
     },
     "core_ex0": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.1,
       "n_obs": 226,
@@ -32,7 +32,7 @@
     },
     "core_ex3": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.26,
       "n_obs": 226,
@@ -42,7 +42,7 @@
     },
     "core_ms": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.27,
       "n_obs": 226,
@@ -52,7 +52,7 @@
     },
     "core_dp": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.19,
       "n_obs": 226,
@@ -62,7 +62,7 @@
     },
     "core_p55": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.27,
       "n_obs": 226,
@@ -72,7 +72,7 @@
     },
     "selic": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-11-30",
       "latest_value": 13.75,
       "n_obs": 6909,
@@ -82,7 +82,7 @@
     },
     "ptax": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-11-30",
       "latest_value": 5.5501,
       "n_obs": 4750,
@@ -92,7 +92,7 @@
     },
     "nfsp_primary": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.4,
       "n_obs": 226,
@@ -102,7 +102,7 @@
     },
     "gross_debt": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 83.7,
       "n_obs": 226,
@@ -112,7 +112,7 @@
     },
     "current_account": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": -2.34,
       "n_obs": 226,
@@ -121,13 +121,18 @@
       "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.23079/dados/ultimos/1?formato=json"
     },
     "focus_ipca12": {
-      "status": "failed",
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoInflacao12Meses?%24filter=Indicador+eq+%27IPCA%27+and+Suavizada+eq+%27S%27+and+baseCalculo+eq+0+and+Data+ge+%272008-01-01%27&%24select=Data%2CMediana&%24orderby=Data&%24for",
-      "last_attempt_utc": "2026-11-30T18:28:56+00:00"
+      "status": "ok",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
+      "latest_obs": "2026-11-27",
+      "latest_value": 5.4183,
+      "n_obs": 4749,
+      "error": null,
+      "page": "https://www.bcb.gov.br/publicacoes/focus",
+      "api": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoInflacao12Meses?$filter=Indicador%20eq%20'IPCA'%20and%20Suavizada%20eq%20'S'%20and%20baseCalculo%20eq%200&$orderby=Data%20desc&$top=1&$format=json&$select=Data,Mediana"
     },
     "gdp_yoy": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-06-01",
       "latest_value": 2.0,
       "n_obs": 122,
@@ -137,7 +142,7 @@
     },
     "unemployment": {
       "status": "ok",
-      "last_success_utc": "2026-11-30T18:28:56+00:00",
+      "last_success_utc": "2026-11-30T18:36:21+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 5.1,
       "n_obs": 176,
@@ -147,17 +152,17 @@
     },
     "us_cpi": {
       "status": "failed",
-      "error": "ConnectionError: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Max retries exceeded with url: /graph/fredgraph.csv?id=CPIAUCSL (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=60)\"))",
-      "last_attempt_utc": "2026-11-30T18:28:56+00:00"
+      "error": "ValueError: could not convert string to float: '-'",
+      "last_attempt_utc": "2026-11-30T18:36:21+00:00"
     },
     "yield_10y": {
       "status": "failed",
-      "error": "ConnectionError: HTTPSConnectionPool(host='www.tesourotransparente.gov.br', port=443): Max retries exceeded with url: /ckan/api/3/action/package_show?id=df56aa42-484a-4a59-8184-7676580c81e3 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='www.tesourotransparente.gov.br', port=443): Read timed out. (read timeou",
-      "last_attempt_utc": "2026-11-30T18:28:56+00:00"
+      "error": "ConnectionError: HTTPSConnectionPool(host='www.tesourotransparente.gov.br', port=443): Max retries exceeded with url: /ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv (Caused by ProtocolError('Connection aborted.', ConnectionResetErr",
+      "last_attempt_utc": "2026-11-30T18:36:21+00:00"
     }
   },
-  "last_attempt_utc": "2026-11-30T18:28:56+00:00",
+  "last_attempt_utc": "2026-11-30T18:36:21+00:00",
   "last_attempt_status": "Partial",
-  "last_refresh_utc": "2026-11-30T18:28:56+00:00",
+  "last_refresh_utc": "2026-11-30T18:36:21+00:00",
   "last_refresh_status": "Partial"
 }
