@@ -1,0 +1,49 @@
+name: Refresh data
+
+on:
+  schedule:
+    # Weekdays 21:00 UTC = 18:00 Brasília (after the PTAX close and BCB evening releases)
+    - cron: "0 21 * * 1-5"
+  workflow_dispatch: {}   # "Run workflow" button in GitHub, and the app's "Run the scheduled job now"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch data from primary sources
+        id: fetch
+        continue-on-error: true   # still commit the refresh log if a source is down
+        run: python fetch_data.py --trigger "${{ github.event_name }} (GitHub Actions)"
+
+      - name: Commit refreshed data and log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "Data refresh $(date -u +'%Y-%m-%d %H:%M UTC') [${{ github.event_name }}]" || echo "Nothing to commit"
+          git pull --rebase --autostash
+          git push
+
+      - name: Fail the run if every series failed
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "fetch_data.py reported status Fail – see data/refresh_log.csv"
+          exit 1
