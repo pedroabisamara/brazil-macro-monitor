@@ -46,7 +46,7 @@ HEADERS = {"User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit
                           "Chrome/124.0 Safari/537.36 brazil-macro-monitor/1.0"),
            "Accept": "application/json, text/csv, text/plain, */*",
            "Accept-Language": "en-US,en;q=0.9,pt-BR;q=0.8"}
-BLS_API = "https://api.bls.gov/publicAPI/v1/timeseries/data/{code}?startyear={a}&endyear={b}"
+BLS_API = "https://api.bls.gov/publicAPI/v1/timeseries/data/"  # POST {"seriesid", "startyear", "endyear"}
 
 
 def _session() -> requests.Session:
@@ -175,15 +175,21 @@ def parse_bls(js: dict) -> pd.DataFrame:
 
 
 def fetch_bls_cpi(key: str) -> tuple[pd.DataFrame, dict]:
-    """BLS public API v1 (no key; 3 years per request). Series CUSR0000SA0 = CPIAUCSL on FRED."""
+    """BLS public API v1 (no key). A date range needs a POST (GET only returns the last 3 years); up to 10
+    years per request. Series CUSR0000SA0 = CPIAUCSL on FRED."""
     this_year = date.today().year
     prev_file = RAW / f"{key}.csv"
     prev = pd.read_csv(prev_file, parse_dates=["date"]) if prev_file.exists() else pd.DataFrame()
     have_history = len(prev) and prev["date"].min() <= pd.Timestamp(FETCH_START)
-    starts = [this_year - 2] if have_history else list(range(int(FETCH_START[:4]), this_year + 1, 3))
+    first = int(FETCH_START[:4])
+    windows = ([(this_year - 2, this_year)] if have_history
+               else [(a, min(a + 9, this_year)) for a in range(first, this_year + 1, 10)])
     frames, last_js = [prev[["date", "value"]]] if have_history else [], None
-    for a in starts:
-        last_js = _get(BLS_API.format(code="CUSR0000SA0", a=a, b=min(a + 2, this_year)), timeout=(10, 30)).json()
+    for a, b in windows:
+        r = SESSION.post(BLS_API, json={"seriesid": ["CUSR0000SA0"], "startyear": str(a), "endyear": str(b)},
+                         timeout=(10, 30))
+        r.raise_for_status()
+        last_js = r.json()
         frames.append(parse_bls(last_js))
     df = pd.concat(frames).drop_duplicates("date", keep="last").sort_values("date").reset_index(drop=True)
     latest = next(d for d in last_js["Results"]["series"][0]["data"] if d["period"] != "M13")
