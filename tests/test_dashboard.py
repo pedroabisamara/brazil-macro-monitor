@@ -89,6 +89,16 @@ def test_constant_maturity_interpolation_and_longest_rule():
     assert out["method"].iloc[0].startswith("longest bond") and out["value"].iloc[0] == 14.0
 
 
+def test_strip_rows_are_ignored():
+    d = pd.Timestamp("2026-08-14")
+    trades = pd.DataFrame({
+        "date": [d] * 4, "SIGLA": ["NTN-F"] * 4,
+        "maturity": pd.to_datetime(["2035-01-01", "2037-01-01", "2037-01-01", "2036-07-01"]),
+        "pu": [802.43895, 778.99009, 11.872478, 12.742048], "taxa": [np.nan] * 4, "n_oper": [14, 15, 1, 1]})
+    y = fetch_data.bond_yields(trades)
+    assert len(y) == 2 and y["taxa"].between(14, 17).all()  # strips (PU ~12) and July maturity dropped
+
+
 def test_sidra_period_codes():
     assert fetch_data.sidra_period_to_date("202602", quarterly=True) == pd.Timestamp("2026-06-01")
     assert fetch_data.sidra_period_to_date("202610", quarterly=False) == pd.Timestamp("2026-10-01")
