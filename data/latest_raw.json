@@ -1,6 +1,6 @@
 {
   "ipca_m": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "0.14"
@@ -9,7 +9,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=433"
   },
   "ipca_12m": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "4.63"
@@ -18,7 +18,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=13522"
   },
   "core_ex0": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "0.1"
@@ -27,7 +27,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=11427"
   },
   "core_ex3": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "0.26"
@@ -36,7 +36,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=27839"
   },
   "core_ms": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "0.27"
@@ -45,7 +45,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=4466"
   },
   "core_dp": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "0.19"
@@ -54,7 +54,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=16122"
   },
   "core_p55": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "0.27"
@@ -72,7 +72,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=432"
   },
   "ptax": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "30/11/2026",
       "valor": "5.5501"
@@ -81,7 +81,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=1"
   },
   "nfsp_primary": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "0.4"
@@ -90,7 +90,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=5793"
   },
   "gross_debt": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "83.7"
@@ -99,7 +99,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=13762"
   },
   "current_account": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "data": "01/10/2026",
       "valor": "-2.34"
@@ -108,7 +108,7 @@
     "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=23079"
   },
   "gdp_yoy": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "D3C": "202602",
       "D3N": "2º trimestre 2026",
@@ -120,7 +120,7 @@
     "page": "https://sidra.ibge.gov.br/tabela/5932"
   },
   "unemployment": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "D3C": "202610",
       "D3N": "ago-set-out 2026",
@@ -132,12 +132,68 @@
     "page": "https://sidra.ibge.gov.br/tabela/6381"
   },
   "focus_ipca12": {
-    "fetched_utc": "2026-11-30T18:36:21+00:00",
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
     "record": {
       "Data": "2026-11-27",
       "Mediana": 5.4183
     },
     "api": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoInflacao12Meses?$filter=Indicador%20eq%20'IPCA'%20and%20Suavizada%20eq%20'S'%20and%20baseCalculo%20eq%200&$orderby=Data%20desc&$top=1&$format=json&$select=Data,Mediana",
     "page": "https://www.bcb.gov.br/publicacoes/focus"
+  },
+  "us_cpi": {
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
+    "record": {
+      "source": "BLS API v1, series CUSR0000SA0 (FRED unreachable)",
+      "year": "2026",
+      "period": "M10",
+      "periodName": "October",
+      "latest": "true",
+      "value": "337.476",
+      "footnotes": [
+        {}
+      ]
+    },
+    "api": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+    "page": "https://fred.stlouisfed.org/series/CPIAUCSL"
+  },
+  "yield_10y": {
+    "fetched_utc": "2026-11-30T18:48:19+00:00",
+    "record": {
+      "file": "https://www4.bcb.gov.br/pom/demab/negociacoes/download/NegE202611.ZIP",
+      "date": "27/11/2026",
+      "bonds": [
+        {
+          "SIGLA": "LTN",
+          "VENCIMENTO": "01/01/2032",
+          "PU MED": 495.231549,
+          "TAXA MED (LTN) / computed yield (NTN-F)": 14.8875
+        },
+        {
+          "SIGLA": "NTN-F",
+          "VENCIMENTO": "01/01/2033",
+          "PU MED": 857.450047,
+          "TAXA MED (LTN) / computed yield (NTN-F)": 14.9472
+        },
+        {
+          "SIGLA": "NTN-F",
+          "VENCIMENTO": "01/01/2035",
+          "PU MED": 811.42311,
+          "TAXA MED (LTN) / computed yield (NTN-F)": 15.3101
+        },
+        {
+          "SIGLA": "NTN-F",
+          "VENCIMENTO": "01/01/2037",
+          "PU MED": 796.620953,
+          "TAXA MED (LTN) / computed yield (NTN-F)": 15.0167
+        }
+      ],
+      "computed_10y": {
+        "value": 15.031,
+        "method": "interpolated",
+        "bonds": "NTN-F 2035-01 & NTN-F 2037-01"
+      }
+    },
+    "api": "https://www4.bcb.gov.br/pom/demab/negociacoes/download/NegE202611.ZIP",
+    "page": "https://dadosabertos.bcb.gov.br/dataset/negociacao-de-titulos-federais-no-mercado-secundario"
   }
 }
