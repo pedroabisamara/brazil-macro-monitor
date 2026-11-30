@@ -15,12 +15,11 @@ FOCUS_PAGE = "https://www.bcb.gov.br/publicacoes/focus"
 SIDRA_API = "https://apisidra.ibge.gov.br/values"
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}"
 FRED_PAGE = "https://fred.stlouisfed.org/series/{code}"
-TESOURO_PACKAGE = ("https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show"
-                   "?id=df56aa42-484a-4a59-8184-7676580c81e3")
-TESOURO_PAGE = ("https://www.tesourotransparente.gov.br/ckan/dataset/"
-                "taxas-dos-titulos-ofertados-pelo-tesouro-direto")
+DEMAB_ZIP = "https://www4.bcb.gov.br/pom/demab/negociacoes/download/NegE{ym}.ZIP"
+DEMAB_PAGE = "https://dadosabertos.bcb.gov.br/dataset/negociacao-de-titulos-federais-no-mercado-secundario"
 
 FETCH_START = "2008-01-01"  # earlier than the chart sample so 12-month transforms exist from 2010
+YIELD_START = "2010-01-01"  # first month of BCB secondary-market files downloaded for the 10-year yield
 
 SOURCES: dict[str, dict] = {
     # ---------------- BCB SGS ----------------
@@ -67,10 +66,10 @@ SOURCES: dict[str, dict] = {
     # ---------------- FRED ----------------
     "us_cpi": dict(provider="fred", code="CPIAUCSL", freq="Monthly", unit="Index 1982-84=100, seasonally adjusted",
                    name="US CPI, all urban consumers", agency="U.S. BLS, via FRED (BLS API fallback)"),
-    # ---------------- Tesouro Nacional ----------------
-    "yield_10y": dict(provider="tesouro", code="Tesouro Prefixado + Prefixado c/ Juros Semestrais · Taxa Compra Manhã",
+    # ---------------- BCB Demab: secondary-market trades of federal bonds ----------------
+    "yield_10y": dict(provider="demab", code="Demab NegE files · LTN rate + NTN-F yield from average price",
                       freq="Daily (business days)", unit="% per year",
-                      name="≈10-year fixed-rate government bond yield", agency="Tesouro Nacional (Tesouro Direto)"),
+                      name="≈10-year fixed-rate government bond yield", agency="BCB (Selic secondary-market trades)"),
 }
 
 
@@ -88,8 +87,9 @@ def source_links(key: str) -> tuple[str, str]:
         return s["page"], SIDRA_API + s["path"].replace("/p/all", "/p/last%201")
     if p == "fred":
         return FRED_PAGE.format(code=s["code"]), FRED_CSV.format(code=s["code"])
-    if p == "tesouro":
-        return TESOURO_PAGE, TESOURO_PACKAGE
+    if p == "demab":
+        from datetime import date
+        return DEMAB_PAGE, DEMAB_ZIP.format(ym=f"{date.today():%Y%m}")
     raise KeyError(p)
 
 
