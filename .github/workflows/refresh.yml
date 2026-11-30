@@ -31,7 +31,8 @@ jobs:
       - name: Fetch data from primary sources
         id: fetch
         continue-on-error: true   # still commit the refresh log if a source is down
-        run: python fetch_data.py --trigger "${{ github.event_name }} (GitHub Actions)"
+        timeout-minutes: 12
+        run: python -u fetch_data.py --trigger "${{ github.event_name }} (GitHub Actions)"
 
       - name: Commit refreshed data and log
         run: |
