@@ -8,3 +8,4 @@ run_at_utc,run_at_brasilia,trigger,status,series_ok,series_failed,new_observatio
 2026-12-02 16:33:46 UTC,2026-12-02 13:33:46 BRT,schedule (GitHub Actions),Success,17,0,"selic, ptax, gdp_yoy, yield_10y",,97.1,
 2026-12-03 20:51:18 UTC,2026-12-03 17:51:18 BRT,schedule (GitHub Actions),Success,17,0,"selic, ptax, yield_10y",,147.7,
 2026-12-04 10:29:55 UTC,2026-12-04 07:29:55 BRT,schedule (GitHub Actions),Success,17,0,"selic, yield_10y",,115.7,
+2026-12-05 02:45:35 UTC,2026-12-04 23:45:35 BRT,schedule (GitHub Actions),Success,17,0,"selic, ptax, yield_10y",,146.0,
