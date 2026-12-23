@@ -2,7 +2,7 @@
   "series": {
     "ipca_m": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 0.36,
       "n_obs": 227,
@@ -12,7 +12,7 @@
     },
     "ipca_12m": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 4.82,
       "n_obs": 227,
@@ -22,7 +22,7 @@
     },
     "core_ex0": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 0.06,
       "n_obs": 227,
@@ -32,7 +32,7 @@
     },
     "core_ex3": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 0.08,
       "n_obs": 227,
@@ -42,7 +42,7 @@
     },
     "core_ms": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 0.24,
       "n_obs": 227,
@@ -52,7 +52,7 @@
     },
     "core_dp": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 0.25,
       "n_obs": 227,
@@ -62,7 +62,7 @@
     },
     "core_p55": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 0.3,
       "n_obs": 227,
@@ -72,27 +72,27 @@
     },
     "selic": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
-      "latest_obs": "2026-12-22",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
+      "latest_obs": "2026-12-23",
       "latest_value": 13.75,
-      "n_obs": 6931,
+      "n_obs": 6932,
       "error": null,
       "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=432",
       "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json"
     },
     "ptax": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
-      "latest_obs": "2026-12-21",
-      "latest_value": 5.6759,
-      "n_obs": 4765,
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
+      "latest_obs": "2026-12-22",
+      "latest_value": 5.6635,
+      "n_obs": 4766,
       "error": null,
       "page": "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=1",
       "api": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/1?formato=json"
     },
     "nfsp_primary": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 0.4,
       "n_obs": 226,
@@ -102,7 +102,7 @@
     },
     "gross_debt": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 83.28,
       "n_obs": 226,
@@ -112,7 +112,7 @@
     },
     "current_account": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": -2.37,
       "n_obs": 227,
@@ -122,7 +122,7 @@
     },
     "focus_ipca12": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-12-18",
       "latest_value": 5.5211,
       "n_obs": 4764,
@@ -132,7 +132,7 @@
     },
     "gdp_yoy": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-09-01",
       "latest_value": 1.1,
       "n_obs": 123,
@@ -142,7 +142,7 @@
     },
     "unemployment": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-10-01",
       "latest_value": 5.1,
       "n_obs": 176,
@@ -152,7 +152,7 @@
     },
     "us_cpi": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-11-01",
       "latest_value": 337.196,
       "n_obs": 226,
@@ -162,7 +162,7 @@
     },
     "yield_10y": {
       "status": "ok",
-      "last_success_utc": "2026-12-22T02:31:53+00:00",
+      "last_success_utc": "2026-12-23T00:58:06+00:00",
       "latest_obs": "2026-12-21",
       "latest_value": 14.148683915385984,
       "n_obs": 4200,
@@ -171,9 +171,9 @@
       "api": "https://www4.bcb.gov.br/pom/demab/negociacoes/download/NegE202612.ZIP"
     }
   },
-  "last_attempt_utc": "2026-12-22T02:31:53+00:00",
+  "last_attempt_utc": "2026-12-23T00:58:06+00:00",
   "last_attempt_status": "Success",
-  "last_refresh_utc": "2026-12-22T02:31:53+00:00",
+  "last_refresh_utc": "2026-12-23T00:58:06+00:00",
   "last_refresh_status": "Success",
-  "last_full_success_utc": "2026-12-22T02:31:53+00:00"
+  "last_full_success_utc": "2026-12-23T00:58:06+00:00"
 }
