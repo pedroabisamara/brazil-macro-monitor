@@ -22,3 +22,4 @@ run_at_utc,run_at_brasilia,trigger,status,series_ok,series_failed,new_observatio
 2026-12-22 02:31:53 UTC,2026-12-21 23:31:53 BRT,schedule (GitHub Actions),Success,17,0,"selic, ptax, focus_ipca12, yield_10y",,104.8,
 2026-12-23 00:58:06 UTC,2026-12-22 21:58:06 BRT,schedule (GitHub Actions),Success,17,0,"selic, ptax",,100.0,
 2026-12-24 01:05:09 UTC,2026-12-23 22:05:09 BRT,schedule (GitHub Actions),Success,17,0,"selic, ptax, yield_10y",,111.1,
+2026-12-25 01:00:58 UTC,2026-12-24 22:00:58 BRT,schedule (GitHub Actions),Success,17,0,"selic, ptax, yield_10y",,93.9,
